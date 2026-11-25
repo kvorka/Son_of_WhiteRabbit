@@ -1,4 +1,4 @@
-submodule (physicalobject) output
+submodule (physicalobject) writefile
   implicit none ; contains
   
   module procedure writefile_sub
@@ -49,4 +49,4 @@ submodule (physicalobject) output
     
   end procedure writefile_sub
   
-end submodule output
+end submodule writefile

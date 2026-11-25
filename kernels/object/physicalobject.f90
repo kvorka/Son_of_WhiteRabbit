@@ -6,7 +6,7 @@ module physicalobject
   use radial_grid
   use equations
   use gridsubs
-  use binaryio
+  use io
   implicit none
   
   type, abstract, public :: T_physicalObject

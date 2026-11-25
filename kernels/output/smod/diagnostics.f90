@@ -1,4 +1,4 @@
-submodule (outputobject) nuss_curve
+submodule (outputmod) diagnostics
   implicit none; contains
   
   module procedure nuss_curve_sub
@@ -35,4 +35,4 @@ submodule (outputobject) nuss_curve
     
   end procedure nuss_curve_sub
   
-end submodule nuss_curve
+end submodule diagnostics

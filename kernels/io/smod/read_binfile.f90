@@ -1,4 +1,4 @@
-submodule (binaryio) read_binfile
+submodule (io) read_binfile
   implicit none; contains
   
   module procedure read_2d_binfile_sub
@@ -10,7 +10,7 @@ submodule (binaryio) read_binfile
           status = 'old',         &
           action = 'read'         )
       
-      read(filenum) arr(1:narr)
+      read(filenum) arr
       
     close( filenum )
     
@@ -25,7 +25,7 @@ submodule (binaryio) read_binfile
           status = 'old',         &
           action = 'read'         )
       
-      read(filenum) rr(1:nrr), arr(1:narr)
+      read(filenum) rr, arr
       
     close( filenum )
     

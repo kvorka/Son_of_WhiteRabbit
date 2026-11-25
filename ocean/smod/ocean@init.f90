@@ -3,7 +3,7 @@ submodule (ocean) init
   
   module procedure init_ocean_sub
     integer                        :: ir, is, ij, im, ijm, ik, error, ndI, jmsI, jmvI
-    real(kind=dbl)                 :: ab_help, cf_help, dt_help, normFlux
+    real(kind=dbl)                 :: ab_help, cf_help, dt_help, normFlux, fac
     real(kind=dbl),    allocatable :: rrI(:)
     complex(kind=dbl)              :: flux
     complex(kind=dbl), allocatable :: velcI(:,:), tempI(:,:), spher1I(:,:), torrI(:,:), spher2I(:,:), &
@@ -15,7 +15,7 @@ submodule (ocean) init
     
     this%vEk  =            Ek_ocean
     this%tEk  =            Ek_ocean    / Pr_ocean
-    this%Roc2 = Ra_ocean * Ek_ocean**2 / Pr_ocean
+    this%Roc2 = Ra_ocean * Ek_ocean**3 / Pr_ocean**2
     
     this%diffusion_type = diffusion_ocean
     this%thermal_bnd    = therm_bnd_ocean
@@ -53,7 +53,7 @@ submodule (ocean) init
       select case ( this%thermal_bnd )
         case ('fluxd')
           
-          open(unit=35, file='code/ocean/init_files/'//init_bbnd_file, status='old', action='read')
+          open(unit=35, file='ocean/init_files/'//init_bbnd_file, status='old', action='read')
             !! mean value, i.e. degree 0
             read(35,*,iostat=error) ij, im, flux
             
@@ -61,7 +61,7 @@ submodule (ocean) init
               write(*,*) 'invalid initflux file'
               stop
             else
-              this%temp(0)%rhs1(0,1)%re = s4pi
+              this%temp(0)%rhs1(0,1)%re = s4pi / this%tEk
               this%temp(0)%rhs1(0,1)%im = zero
               
               normFlux = flux%re / s4pi
@@ -72,7 +72,7 @@ submodule (ocean) init
               read(35,*,iostat=error) ij, im, flux
               
               if ( ( error == 0 ) .and. ( ij <= this%jmax ) ) then
-                this%temp(ij)%rhs1(im,1) = flux / normFlux
+                this%temp(ij)%rhs1(im,1) = flux / normFlux / this%tEk
               else
                 exit
               end if
@@ -96,8 +96,8 @@ submodule (ocean) init
       
       allocate( rrI(ndI), spher1I(jmsI,ndI), spher2I(jmsI,ndI), torrI(jmsI,ndI), tempI(jmsI,ndI), velcI(jmvI,ndI) )
       
-      call read_3d_binfile_sub( 8, 'code/ocean/init_files/'//init_temp_file, ndI*jmsI, tempI, ndI, rrI )
-      call read_3d_binfile_sub( 8, 'code/ocean/init_files/'//init_velc_file, ndI*jmvI, velcI, ndI, rrI )
+      call read_3d_file_sub( 8, 'ocean/init_files/'//init_temp_file, ndI*jmsI, tempI, ndI, rrI )
+      call read_3d_file_sub( 8, 'ocean/init_files/'//init_velc_file, ndI*jmvI, velcI, ndI, rrI )
       
       !$omp parallel do private (ijm)
       do ir = 1, ndI
@@ -127,10 +127,10 @@ submodule (ocean) init
         call this%rad_grid%interpolation_sub( this%jms, ir, torr,   ndI, jmsI, rrI, torrI   )
         
         do ij = 0, this%jmax
-          call copy_carray_sub( ij+1, temp(jm(ij,0)),   this%temp(ij)%sol(0,2*(ir-1)+1) )
-          call copy_carray_sub( ij+1, torr(jm(ij,0)),   this%torr(ij)%sol(0,2*(ir-1)+1) )
-          call copy_carray_sub( ij+1, spher1(jm(ij,0)), this%mech(ij)%sol(0,5*(ir-1)+1) )
-          call copy_carray_sub( ij+1, spher2(jm(ij,0)), this%mech(ij)%sol(0,5*(ir-1)+2) )
+          call copy2_carray_sub( ij+1, 1 / this%tEk, temp(jm(ij,0)),   this%temp(ij)%sol(0,2*(ir-1)+1) )
+          call copy2_carray_sub( ij+1,     this%tEk, torr(jm(ij,0)),   this%torr(ij)%sol(0,2*(ir-1)+1) )
+          call copy2_carray_sub( ij+1,     this%tEk, spher1(jm(ij,0)), this%mech(ij)%sol(0,5*(ir-1)+1) )
+          call copy2_carray_sub( ij+1,     this%tEk, spher2(jm(ij,0)), this%mech(ij)%sol(0,5*(ir-1)+2) )
         end do
       end do
       

@@ -8,7 +8,7 @@ submodule (physicalobject) meassures
         nuss_fn = -real( this%dT_dr_r_fn(this%nd,0,0), kind=dbl ) / ( this%r_ud * s4pi )
       
       case ('fluxd')
-        nuss_fn = real( this%temp_r_fn(1,0,0), kind=dbl ) / s4pi
+        nuss_fn = real( this%temp_r_fn(1,0,0), kind=dbl ) * this%tEk / s4pi
       
     end select
     

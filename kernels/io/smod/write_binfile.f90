@@ -1,4 +1,4 @@
-submodule (binaryio) write_binfile
+submodule (io) write_binfile
   implicit none; contains
   
   module procedure write_2d_binfile_sub
