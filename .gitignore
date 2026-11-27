@@ -2,6 +2,7 @@ ocean/init_files/*
 data*/
 error
 *.out
+*.dat
 code_out
 *.so
 *.a

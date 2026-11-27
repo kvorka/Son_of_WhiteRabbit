@@ -6,6 +6,7 @@ module ocean_parms
   !! Resolution and output frequency
   integer, parameter :: nd_ocean = 97
   integer, parameter :: jmax_ocean = 213
+  !integer, parameter :: jmax_ocean = 297
   integer, parameter :: n_iter_ocean = 100
   
   !! Control parameters

@@ -19,7 +19,7 @@ grdsubspath=kernels/gridsubs
 eqspath=kernels/equations
 iopath=kernels/io
 objpath=kernels/object
-outputpath=kernels/output
+outputpath=prepostprocess
 oceanpath=ocean
 codepath=codes
 
@@ -56,7 +56,7 @@ lvlF=( "${mathpath}/smod/subs"
        "${objpath}/smod/forces" 
        "${objpath}/smod/operators" 
        "${objpath}/smod/matrices" 
-       "${objpath}/smod/output" 
+       "${objpath}/smod/diagnostics" 
        "${objpath}/smod/solvers" 
        "${objpath}/smod/variables" 
        "${objpath}/smod/dvariablesdr" 
@@ -80,7 +80,7 @@ macros=$($ccompiler $flags -dM -E -x c /dev/null)
 echo "$macros" | grep -q "__FMA__"     && flags="$flags -D__FMA__"
 echo "$macros" | grep -q "__AVX512F__" && flags="$flags -D__AVX512F__"
 
-fcompile="$fcompiler $flags"
+fcompile="$fcompiler $flags -ffree-form"
 ccompile="$ccompiler $flags -fno-builtin-memcpy -fno-builtin-memset -fno-builtin-memmove"
 
 ###########################################################################################
@@ -101,13 +101,14 @@ wait
 
 $fcompile -c "${sphsvtpath}/sphsvt.f90" &
 $fcompile -c "${latgridpath}/lateral_grid.f90" &
-$fcompile -c "${outputpath}/outputmod.f90" &
+$fcompile -c "${outputpath}/prepostprocess_parms.f90" &
 wait
 
 $fcompile -c "${objpath}/physicalobject.f90" &
 wait
 
-$fcompile -c "${oceanpath}/ocean.f90"
+$fcompile -c "${oceanpath}/ocean.f90" &
+$fcompile -c "${outputpath}/prepostprocess.f90" &
 wait
 
 ###########################################################################################

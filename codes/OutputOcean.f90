@@ -1,15 +1,19 @@
 program OutputOcean
-  use outputmod
+  use prepostprocess
   implicit none
   
-  !call nuss_curve_sub()
+  type(T_prepostprocess) :: prepostprocObj
   
-  !call save_snpsht_flux_sub()
-  call save_snpsht_temp_sub()
-  !call save_snpsht_velc_sub()
+  call prepostprocObj%init_sub()
   
-  !call save_spectra_flux_sub()
-  !call save_spectra_temp_sub()
-  !call save_spectra_velc_sub()
+  !call prepostprocObj%diag_sub()
+  
+  !call prepostprocObj%save_snpsht_flux_sub()
+  !call prepostprocObj%save_snpsht_temp_sub()
+  !call prepostprocObj%save_snpsht_velc_sub()
+  
+  !call prepostprocObj%save_spectra_flux_sub()
+  !call prepostprocObj%save_spectra_temp_sub()
+  call prepostprocObj%save_spectra_velc_sub()
   
 end program OutputOcean

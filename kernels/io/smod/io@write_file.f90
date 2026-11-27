@@ -1,7 +1,7 @@
 submodule (io) write_file
   implicit none; contains
   
-  module procedure write_2d_file_1_sub
+  module procedure write_2d_file_1_cmplx
     integer :: ijm
     
     open( unit   = filenum,  &
@@ -15,7 +15,23 @@ submodule (io) write_file
       
     close( filenum )
     
-  end procedure write_2d_file_1_sub
+  end procedure write_2d_file_1_cmplx
+  
+  module procedure write_2d_file_1_real
+    integer :: ijm
+    
+    open( unit   = filenum,  &
+          file   = filepath, &
+          status = 'new',    &
+          action = 'write'   )
+      
+      do ijm = 1, narr
+        write(filenum,*) ijm, arr(ijm)
+      end do
+      
+    close( filenum )
+    
+  end procedure write_2d_file_1_real
   
   module procedure write_3d_file_sub
     integer :: ir

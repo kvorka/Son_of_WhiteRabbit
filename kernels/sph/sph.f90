@@ -32,6 +32,24 @@ module sph
       complex(kind=dbl), intent(in) :: cajml(*)
       real(kind=dbl)                :: vp
     end function vectnorm2_z_fn
+    
+    module subroutine powerV_deg_nzon_sub(np, cajml, cjm)
+      integer,           intent(in)    :: np
+      complex(kind=dbl), intent(in)    :: cajml(*)
+      real(kind=dbl),    intent(inout) :: cjm(0:*)
+    end subroutine powerV_deg_nzon_sub
+    
+    module subroutine powerV_deg_zon_sub(np, cajml, cjm)
+      integer,           intent(in)  :: np
+      complex(kind=dbl), intent(in)  :: cajml(*)
+      real(kind=dbl),    intent(out) :: cjm(0:*)
+    end subroutine powerV_deg_zon_sub
+    
+    module subroutine powerV_ord_sub(np, cajml, cjm)
+      integer,           intent(in)  :: np
+      complex(kind=dbl), intent(in)  :: cajml(*)
+      real(kind=dbl),    intent(out) :: cjm(0:*)
+    end subroutine powerV_ord_sub
   end interface
   
 end module sph

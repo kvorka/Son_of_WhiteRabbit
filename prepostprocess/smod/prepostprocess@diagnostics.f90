@@ -1,7 +1,7 @@
-submodule (outputmod) diagnostics
+submodule (prepostprocess) diagnostics
   implicit none; contains
   
-  module procedure nuss_curve_sub
+  module procedure diag_prepostprocess_sub
     integer         :: n, error
     real(kind=dbl)  :: poc, t, dt, Nuss, Re, sumNuss, sumRe, sumEk
     
@@ -11,7 +11,10 @@ submodule (outputmod) diagnostics
     sumRe   = zero
     sumEk   = zero
     
-    open(unit=1, file=path_nuss, status='old', action='read')
+    open( unit   = 1,         &
+        & file   = path_nuss, &
+        & status = 'old',     &
+        & action = 'read'     )
       
       do
         read(1,*,iostat=error) poc, t, Nuss, Re
@@ -33,6 +36,6 @@ submodule (outputmod) diagnostics
       write(8,*) sumNuss / n , sumRe / n , sqrt( sumEk / n )
     close(8)
     
-  end procedure nuss_curve_sub
+  end procedure diag_prepostprocess_sub
   
 end submodule diagnostics
