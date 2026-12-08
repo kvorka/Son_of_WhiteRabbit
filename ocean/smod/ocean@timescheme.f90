@@ -73,7 +73,7 @@ submodule (ocean) timescheme
     !!******************************************************************************************************!!
     !!** Main radial loop computing the non-linear terms for this time-step.                              **!!
     !!******************************************************************************************************!!
-    !$omp do private(ij)
+    !$omp do private (ij)
     do ir = 2, this%nd
       !! Get vorticity and temperature gradient with scaling factors
       call this%curlv_ptp_rr_jm_sub( ir, v, curlv, +1._dbl, work2 )

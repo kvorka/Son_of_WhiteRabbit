@@ -81,6 +81,7 @@ submodule (ocean) init
       end select
       
     else
+      
       this%temp(0)%rhs1(0,1)%re = s4pi
       this%temp(0)%rhs1(0,1)%im = zero
       
@@ -99,25 +100,29 @@ submodule (ocean) init
       call read_3d_file_sub( 8, 'ocean/init_files/'//init_temp_file, ndI*jmsI, tempI, ndI, rrI )
       call read_3d_file_sub( 8, 'ocean/init_files/'//init_velc_file, ndI*jmvI, velcI, ndI, rrI )
       
-      !$omp parallel do private (ijm)
+      !! Comment these lines out if the non-diffusion scaling is used in the initialization files !!
+      call copy1_carray_sub( ndI*jmsI, 1 / this%tEk, tempI )
+      call copy1_carray_sub( ndI*jmvI,     this%tEk, velcI )
+      !! **************************************************************************************** !!
+      
+      allocate( temp(this%jms), spher1(this%jms), spher2(this%jms), torr(this%jms) )
+      
+      !$omp parallel private (temp,spher1,spher2,torr)
+      
+      !$omp do private (ijm)
       do ir = 1, ndI
         ijm = 1
           spher1I(ijm,ir) = czero
           torrI(  ijm,ir) = czero
           spher2I(ijm,ir) = czero
         
+        !$omp simd
         do ijm = 2, jmsI
           spher1I(ijm,ir) = velcI(3*(ijm-1)-1,ir)
           torrI(  ijm,ir) = velcI(3*(ijm-1)+0,ir)
           spher2I(ijm,ir) = velcI(3*(ijm-1)+1,ir)
         end do
       end do
-      !$omp end parallel do
-      
-      deallocate( velcI )
-      
-      !$omp parallel private (temp, spher1, spher2, torr)
-      allocate( temp(this%jms), spher1(this%jms), spher2(this%jms), torr(this%jms) )
       
       !$omp do private (ij)
       do ir = 1, this%nd+1
@@ -127,17 +132,15 @@ submodule (ocean) init
         call this%rad_grid%interpolation_sub( this%jms, ir, torr,   ndI, jmsI, rrI, torrI   )
         
         do ij = 0, this%jmax
-          call copy2_carray_sub( ij+1, 1 / this%tEk, temp(jm(ij,0)),   this%temp(ij)%sol(0,2*(ir-1)+1) )
-          call copy2_carray_sub( ij+1,     this%tEk, torr(jm(ij,0)),   this%torr(ij)%sol(0,2*(ir-1)+1) )
-          call copy2_carray_sub( ij+1,     this%tEk, spher1(jm(ij,0)), this%mech(ij)%sol(0,5*(ir-1)+1) )
-          call copy2_carray_sub( ij+1,     this%tEk, spher2(jm(ij,0)), this%mech(ij)%sol(0,5*(ir-1)+2) )
+          call copy_carray_sub( ij+1, temp(jm(ij,0)),   this%temp(ij)%sol(0,2*(ir-1)+1) )
+          call copy_carray_sub( ij+1, torr(jm(ij,0)),   this%torr(ij)%sol(0,2*(ir-1)+1) )
+          call copy_carray_sub( ij+1, spher1(jm(ij,0)), this%mech(ij)%sol(0,5*(ir-1)+1) )
+          call copy_carray_sub( ij+1, spher2(jm(ij,0)), this%mech(ij)%sol(0,5*(ir-1)+2) )
         end do
       end do
-      
-      deallocate( temp, spher1, spher2, torr )
       !$omp end parallel
       
-      deallocate( rrI, spher1I, spher2I, torrI, tempI )
+      deallocate( rrI, tempI, velcI, spher1I, spher2I, torrI, temp, spher1, spher2, torr )
       
     else
       

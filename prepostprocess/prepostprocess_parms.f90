@@ -11,12 +11,12 @@ module prepostprocess_parms
   integer,        parameter :: snpsht3    = 2
   
   character(len=*), parameter :: path_nuss       = 'data/Nuss.dat'
-  character(len=*), parameter :: path_ocean_temp = 'data_no_diff/data_ocean_temp/Temp-'
-  character(len=*), parameter :: path_ocean_velc = 'data_no_diff/data_ocean_veloc/Velc-'
-  character(len=*), parameter :: path_ocean_flux = 'data_no_diff/data_ocean_fluxu/Fluxu-'
+  character(len=*), parameter :: path_ocean_temp = 'data/data_ocean_temp/Temp-'
+  character(len=*), parameter :: path_ocean_velc = 'data/data_ocean_veloc/Velc-'
+  character(len=*), parameter :: path_ocean_flux = 'data/data_ocean_fluxu/Fluxu-'
   
   integer,        parameter :: nd_prepostprocess   = nd_ocean+1
-  integer,        parameter :: jmax_prepostprocess = 297 !jmax_ocean
+  integer,        parameter :: jmax_prepostprocess = jmax_ocean
   real(kind=dbl), parameter :: r_ud_prepostprocess = r_ud_ocean
   
 end module prepostprocess_parms
